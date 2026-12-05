@@ -41,10 +41,11 @@ benchmark-trained model.
 | `ood_indicsentiment_results.json`, `ood_run.log` | 1 | IndicSentiment results |
 | `evaluate_native_odia.py` | 2 | Evaluate the Stage 1 models on the Native Odia test set |
 | `native_odia_evaluation_results.csv`, `native_odia_final.log` | 2 | Native Odia evaluation results |
-| `train_native_odia_task3_redo.py` | 3 | Fine-tune fresh IndicBERTv2 on Native Odia data with the Stage 1 settings |
-| `native_odia_task3_redo_results/` | 3 | Stage 3 report, metrics, predictions and splits |
-| `analysis_native_odia.py` | 3 | Bootstrap confidence intervals, training-size ablation, error analysis |
-| `train_native_odia_3rd_task.py` | 3 (superseded) | First Stage 3 run with small-data settings; replaced by the redo, see below |
+| `native_odia_task3_redo_results/` | 3 | Stage 3 results: report, metrics, predictions, splits and training history |
+| `native_odia_task3_redo_results/train_native_odia_task3_redo.py` | 3 | Fine-tune fresh IndicBERTv2 on Native Odia data with the Stage 1 settings |
+| `native_odia_task3_redo_results/analysis_native_odia.py` | 3 | Bootstrap confidence intervals, training-size ablation, error analysis |
+| `native_odia_task3_redo_results/analysis/` | 3 | Output of the analysis script |
+| `native_odia_results_3rd_task_superseded/` | 3 (superseded) | First Stage 3 run with small-data settings; replaced by the redo, see below |
 
 ---
 
@@ -132,7 +133,7 @@ recall 0.589).
 
 ## Stage 3: Fine-tuning on Native Odia data
 
-**Script:** `train_native_odia_task3_redo.py`
+**Script:** `native_odia_task3_redo_results/train_native_odia_task3_redo.py`
 
 As instructed for all groups, Stage 3 uses **the same training settings as
 Stage 1** for a fair comparison; only the training data changes.
@@ -203,7 +204,7 @@ shares source videos with the training data (85 of 98 test videos also appear
 in training), although no texts overlap. The test score may therefore be
 slightly optimistic for comments on unseen topics.
 
-**Superseded first run.** An earlier Stage 3 run (`train_native_odia_3rd_task.py`)
+**Superseded first run.** An earlier Stage 3 run (`native_odia_results_3rd_task_superseded/`)
 used small-data settings (batch 16, up to 10 epochs, patience 3, a 15% grouped
 validation split, no Odia-script filter) and reached 0.9216 accuracy / 0.9195
 macro-F1. It was replaced by the redo above, which follows the instruction to
@@ -218,6 +219,7 @@ keep the Stage 1 settings.
 | `test_predictions.csv` | Per-sample test predictions and probabilities for each seed |
 | `train_split.csv`, `val_split.csv` | Exact train/validation split with IDs |
 | `training_history_seed_*.json` | Per-epoch training and validation logs |
+| `analysis/` | Bootstrap 95% confidence intervals, training-size ablation, misclassified comments and accuracy by slice |
 
 ### How to run
 

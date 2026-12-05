@@ -1,6 +1,22 @@
 """
-Native Odia sentiment -- fine-tune the ORIGINAL pretrained IndicBERTv2 on the
-new Native Odia training data, then evaluate once on the untouched test set.
+TASK 3  -- same training settings as Task 1 (train_1.py); only the
+training data changes to the Native Odia dataset.
+
+Retained from Task 1 exactly: preprocessing (Odia-script filter > 30% of
+letters, exact-duplicate removal before splitting, HTML-entity/whitespace
+cleaning), learning rate 3e-5, batch size 32 (eval 64), 5 epochs, max length
+128, seeds 42 and 43 (split seed 42), optimizer (Trainer default AdamW,
+weight decay 0.01, warmup ratio 0.1, FP16), checkpoint selection by
+validation macro-F1, early-stopping patience 5, save_total_limit 2, and the
+2-seed probability-averaged ensemble.
+
+One unavoidable difference: Task 1 evaluated every 500 steps. The native
+training split has ~25 steps per epoch at batch 32 (~125 in 5 epochs), so
+evaluation every 500 steps would never happen and no checkpoint could be
+selected. Evaluation/checkpointing is therefore done once per epoch.
+
+The ORIGINAL pretrained IndicBERTv2 is fine-tuned on the Native Odia training
+data, then evaluated once on the untouched test set.
 
   * The model is loaded fresh from the Hugging Face hub id
     (ai4bharat/IndicBERTv2-MLM-only), never from an old fine-tuned checkpoint.
@@ -13,14 +29,16 @@ new Native Odia training data, then evaluate once on the untouched test set.
 Run on the Nano server (check the GPU first, see README):
 
     cd ~/Group1/native_odia_sentiment_experiment
-    nohup python3 train_native_odia.py \
+    nohup python3 train_native_odia_task3_redo.py \
         --train_file data/01_sentiment_groups_1_8_train.jsonl \
         --test_file  data/01_sentiment_groups_1_8_test.jsonl \
-        > logs/train_native_odia.log 2>&1 &
-    tail -f logs/train_native_odia.log
+        > logs/train_native_odia_task3_redo.log 2>&1 &
+    tail -f logs/train_native_odia_task3_redo.log
 """
 
 import argparse
+import html
+import re
 import json
 import math
 import os
@@ -37,7 +55,7 @@ from datasets import Dataset
 from sklearn.metrics import (accuracy_score, classification_report,
                              confusion_matrix, f1_score,
                              precision_recall_fscore_support)
-from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
                           DataCollatorWithPadding, EarlyStoppingCallback,
                           Trainer, TrainingArguments, set_seed)
@@ -57,16 +75,17 @@ def parse_args():
     p.add_argument("--train_file", required=True)
     p.add_argument("--test_file", required=True)
     p.add_argument("--out_dir", default=os.path.expanduser(
-        "~/Group1/native_odia_sentiment_experiment"))
+        "~/Group1/native_odia_task3_redo"))
     p.add_argument("--model_name", default=ORIGINAL_MODEL)
     p.add_argument("--seeds", type=int, nargs="+", default=[42, 43])
     p.add_argument("--split_seed", type=int, default=42)
-    p.add_argument("--val_size", type=float, default=0.15)
+    p.add_argument("--val_size", type=float, default=0.10,
+                   help="validation share of the native training pool (Task 1 used 10%% validation)")
     p.add_argument("--lr", type=float, default=3e-5)
-    p.add_argument("--batch_size", type=int, default=16)
+    p.add_argument("--batch_size", type=int, default=32)
     p.add_argument("--eval_batch_size", type=int, default=64)
-    p.add_argument("--epochs", type=int, default=10)
-    p.add_argument("--patience", type=int, default=3,
+    p.add_argument("--epochs", type=int, default=5)
+    p.add_argument("--patience", type=int, default=5,
                    help="early-stopping patience in epochs (0 = off)")
     p.add_argument("--max_len", type=int, default=128)
     p.add_argument("--weight_decay", type=float, default=0.01)
@@ -74,6 +93,8 @@ def parse_args():
     p.add_argument("--min_free_gb", type=float, default=6.0,
                    help="refuse to start if the GPU has less free memory than this")
     p.add_argument("--group", default="Group 1")
+    p.add_argument("--group_split", action="store_true",
+                   help="keep sentences of one comment on the same side of the split (Task 1 used a plain stratified split, so this is off by default)")
     p.add_argument("--force_download", action="store_true",
                    help="re-download the pretrained weights from the hub instead of using the local HF cache")
     p.add_argument("--overwrite", action="store_true",
@@ -82,6 +103,28 @@ def parse_args():
     p.add_argument("--allow_other_model", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--allow_cpu", action="store_true", help=argparse.SUPPRESS)
     return p.parse_args()
+
+
+# ---- Task 1 preprocessing, copied from train_1.py ----
+ODIA_PATTERN = re.compile(r"[\u0B00-\u0B7F]")
+
+
+def is_odia_text(text, min_ratio=0.3):
+    if not text:
+        return False
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    odia_count = len(ODIA_PATTERN.findall(text))
+    return odia_count / len(letters) > min_ratio
+
+
+def clean_text(text):
+    text = html.unescape(text)
+    text = re.sub(r'\bamp\b', '&', text)
+    text = re.sub(r'\bQuot\b', '"', text, flags=re.IGNORECASE)
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text
 
 
 def log(*a):
@@ -213,7 +256,25 @@ def main():
     if set(train_all["id"]) & set(test_df["id"]):
         sys.exit("Overlapping ids between train and test")
     log("Checks passed: no missing values, no duplicates, no train/test overlap.")
-    log("Train pool:", label_dist(train_all))
+    log("Train pool (raw):", label_dist(train_all))
+
+    # Task 1 preprocessing on the TRAINING POOL ONLY. The test file is not
+    # filtered, cleaned or changed in any way.
+    raw_n = len(train_all)
+    keep = train_all["text"].apply(is_odia_text)
+    dropped = train_all[~keep]
+    train_all = train_all[keep]
+    log(f"Task 1 Odia-script filter (>30% of letters): kept {len(train_all)}, dropped {len(dropped)}")
+    for t in dropped["text"].head(20):
+        log("   dropped:", " ".join(str(t).split())[:100])
+    dup = int(train_all.duplicated(subset=["text"]).sum())
+    train_all = train_all.drop_duplicates(subset=["text"])
+    log(f"Task 1 dedup before split: removed {dup}")
+    train_all = train_all.assign(text=train_all["text"].apply(clean_text))
+    train_all = train_all[train_all["text"].str.len() > 0].reset_index(drop=True)
+    preproc = {"raw_pool": raw_n, "dropped_odia_filter": int(len(dropped)), "duplicates_removed": dup,
+               "after_preprocessing": int(len(train_all))}
+    log("Train pool after Task 1 preprocessing:", label_dist(train_all))
     log("Test      :", label_dist(test_df))
 
     # ------------------------------------------------------------------
@@ -224,14 +285,20 @@ def main():
     # Group-aware: sentences split from the same YouTube comment share an id
     # prefix (e.g. yt-...-s000, yt-...-s001). Keep them on the same side so the
     # validation score is not inflated by sibling sentences.
-    groups = train_all["id"].str.replace(r"-s\d+$", "", regex=True)
-    sgkf = StratifiedGroupKFold(n_splits=max(2, round(1 / args.val_size)),
-                                shuffle=True, random_state=args.split_seed)
-    tr_idx, va_idx = next(sgkf.split(train_all, train_all["label"], groups))
-    train_df = train_all.iloc[tr_idx].reset_index(drop=True)
-    val_df = train_all.iloc[va_idx].reset_index(drop=True)
-    assert not set(groups.iloc[tr_idx]) & set(groups.iloc[va_idx])
-    log(f"Comment groups: {groups.nunique()} (sentences of one comment never split across train/val)")
+    if args.group_split:
+        groups = train_all["id"].str.replace(r"-s\d+$", "", regex=True)
+        sgkf = StratifiedGroupKFold(n_splits=max(2, round(1 / args.val_size)),
+                                    shuffle=True, random_state=args.split_seed)
+        tr_idx, va_idx = next(sgkf.split(train_all, train_all["label"], groups))
+        train_df = train_all.iloc[tr_idx].reset_index(drop=True)
+        val_df = train_all.iloc[va_idx].reset_index(drop=True)
+        log("Grouped stratified split (sentences of one comment kept together)")
+    else:
+        # same function, stratification and seed as Task 1's split
+        train_df, val_df = train_test_split(train_all, test_size=args.val_size,
+                                            stratify=train_all["label"], random_state=args.split_seed)
+        train_df, val_df = train_df.reset_index(drop=True), val_df.reset_index(drop=True)
+        log("Plain stratified split, as in Task 1 (train_test_split, random_state = split seed)")
     log("Train:", label_dist(train_df))
     log("Val  :", label_dist(val_df))
     for name, df in (("train_split", train_df), ("val_split", val_df)):
@@ -257,7 +324,9 @@ def main():
     collator = DataCollatorWithPadding(tokenizer=tokenizer)
 
     steps_per_epoch = math.ceil(len(train_ds) / args.batch_size)
-    warmup_steps = int(math.ceil(args.warmup_ratio * steps_per_epoch * args.epochs))
+    warmup_steps = args.warmup_ratio  # Task 1 passed 0.1 (a float < 1 is a ratio in transformers v5)
+    log(f"Steps per epoch: {steps_per_epoch}, total: {steps_per_epoch * args.epochs} "
+        f"(Task 1's eval_steps=500 is impossible here, so evaluation is per epoch)")
 
     # ------------------------------------------------------------------
     # STEP 4 -- Train each seed from fresh pretrained weights.
@@ -282,14 +351,13 @@ def main():
             num_train_epochs=args.epochs,
             eval_strategy="epoch",
             save_strategy="epoch",
-            save_total_limit=1,
+            save_total_limit=2,
             load_best_model_at_end=True,
             metric_for_best_model="f1_macro",
             greater_is_better=True,
             logging_strategy="epoch",
             fp16=use_fp16,
             seed=seed,
-            data_seed=seed,
             report_to="none",
         )
         callbacks = [EarlyStoppingCallback(early_stopping_patience=args.patience)] if args.patience > 0 else []
@@ -363,8 +431,12 @@ def main():
                                                    "epochs", "patience", "max_len", "weight_decay",
                                                    "warmup_ratio")} | {
             "warmup_steps": warmup_steps, "fp16": use_fp16,
-            "model_selection": "best epoch by validation macro-F1"},
-        "data": {"train_pool": label_dist(train_all), "train": label_dist(train_df),
+            "model_selection": "best epoch by validation macro-F1",
+            "evaluation": "per epoch (Task 1: every 500 steps; impossible with ~25 steps/epoch)",
+            "optimizer": "Trainer default AdamW",
+            "split": "grouped stratified" if args.group_split else "plain stratified (as Task 1)",
+            "preprocessing": preproc},
+        "data": {"train_pool_after_preprocessing": label_dist(train_all), "train": label_dist(train_df),
                  "validation": label_dist(val_df), "test": label_dist(test_df),
                  "train_tokens_truncated": int(truncated)},
         "per_seed": {str(k): v for k, v in seed_summaries.items()},
@@ -396,7 +468,7 @@ def main():
     report = classification_report(y_test, final_pred, target_names=["negative", "positive"], digits=4)
     prev = PREVIOUS_BENCHMARK_MODEL_ON_TEST
     lines = [
-        "NATIVE ODIA SENTIMENT -- FINE-TUNING ON NATIVE ODIA DATA",
+        "NATIVE ODIA SENTIMENT -- TASK 3 REDO WITH TASK 1 SETTINGS",
         "=" * 60,
         f"Group          : {args.group}",
         f"Task           : {results['task']}",

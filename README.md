@@ -41,11 +41,11 @@ benchmark-trained model.
 | `ood_indicsentiment_results.json`, `ood_run.log` | 1 | IndicSentiment results |
 | `evaluate_native_odia.py` | 2 | Evaluate the Stage 1 models on the Native Odia test set |
 | `native_odia_evaluation_results.csv`, `native_odia_final.log` | 2 | Native Odia evaluation results |
-| `native_odia_task3_redo_results/` | 3 | Stage 3 results: report, metrics, predictions, splits and training history |
-| `native_odia_task3_redo_results/train_native_odia_task3_redo.py` | 3 | Fine-tune fresh IndicBERTv2 on Native Odia data with the Stage 1 settings |
-| `native_odia_task3_redo_results/analysis_native_odia.py` | 3 | Bootstrap confidence intervals, training-size ablation, error analysis |
-| `native_odia_task3_redo_results/analysis/` | 3 | Output of the analysis script |
-| `native_odia_results_3rd_task_superseded/` | 3 (superseded) | First Stage 3 run with small-data settings; replaced by the redo, see below |
+| `native_odia_results_3rd_task/` | 3 | Stage 3 results: report, metrics, predictions, splits and training history |
+| `native_odia_results_3rd_task/train_native_odia_3rd_task.py` | 3 | Fine-tune fresh IndicBERTv2 on Native Odia data with the Stage 1 settings |
+| `native_odia_results_3rd_task/analysis_native_odia.py` | 3 | Bootstrap confidence intervals, training-size ablation, error analysis |
+| `native_odia_results_3rd_task/error_pattern_summary.py` | 3 | Counts the error patterns of the 45 comments fixed by native training, with examples |
+| `native_odia_results_3rd_task/analysis/` | 3 | Output of both analysis scripts |
 
 ---
 
@@ -133,7 +133,7 @@ recall 0.589).
 
 ## Stage 3: Fine-tuning on Native Odia data
 
-**Script:** `native_odia_task3_redo_results/train_native_odia_task3_redo.py`
+**Script:** `native_odia_results_3rd_task/train_native_odia_3rd_task.py`
 
 As instructed for all groups, Stage 3 uses **the same training settings as
 Stage 1** for a fair comparison; only the training data changes.
@@ -204,13 +204,13 @@ shares source videos with the training data (85 of 98 test videos also appear
 in training), although no texts overlap. The test score may therefore be
 slightly optimistic for comments on unseen topics.
 
-**Superseded first run.** An earlier Stage 3 run (`native_odia_results_3rd_task_superseded/`)
+**Superseded first run.** An earlier Stage 3 run (not kept in this repository)
 used small-data settings (batch 16, up to 10 epochs, patience 3, a 15% grouped
 validation split, no Odia-script filter) and reached 0.9216 accuracy / 0.9195
 macro-F1. It was replaced by the redo above, which follows the instruction to
 keep the Stage 1 settings.
 
-### Outputs (`native_odia_task3_redo_results/`)
+### Outputs (`native_odia_results_3rd_task/`)
 
 | File | Contents |
 |---|---|
@@ -220,13 +220,39 @@ keep the Stage 1 settings.
 | `train_split.csv`, `val_split.csv` | Exact train/validation split with IDs |
 | `training_history_seed_*.json` | Per-epoch training and validation logs |
 | `analysis/` | Bootstrap 95% confidence intervals, training-size ablation, misclassified comments and accuracy by slice |
+| `analysis/error_patterns_fixed.csv` | Our manual tags: each of the 45 comments wrong at Stage 2 and right at Stage 3, with one error pattern and the reason |
+| `analysis/error_pattern_summary.txt` | Count per pattern (adds up to 45) and 3 example comments per pattern |
+
+### Error analysis
+
+We took the 45 test comments that the Stage 1 model got wrong and the Stage 3
+model got right (36 negative, 9 positive; the guidelines ask for at least 30).
+We read each one and tagged it with **one** main reason, so the counts add up
+to 45:
+
+| Pattern | Comments | Why the Stage 1 model failed |
+|---|---|---|
+| Local slang and insults | 11 | Abusive local words never seen in translated tweets |
+| Sarcasm and mockery | 9 | Mild or positive words used to ridicule, often with 😂 |
+| Praise using sad or negative words | 9 | Positive comments with words like tears, sorrow, poor |
+| Code-mixed or romanised | 6 | English words or Odia in Roman letters carry the sentiment |
+| Calls for punishment or humiliation | 6 | Demands with no explicit sentiment word |
+| Criticism with no negative words | 4 | Opinion or political claim stated plainly |
+
+The tagging is manual (`analysis/error_patterns_fixed.csv`). To check the tags
+and recount:
+
+```bash
+python3 native_odia_results_3rd_task/error_pattern_summary.py \
+  --analysis_dir native_odia_results_3rd_task/analysis
+```
 
 ### How to run
 
 ```bash
 cd ~/Group1/native_odia_sentiment_experiment
 nvidia-smi        # check the GPU is free enough; the script needs at least 6 GB
-nohup python3 train_native_odia_task3_redo.py \
+nohup python3 train_native_odia_3rd_task.py \
   --train_file data/01_sentiment_groups_1_8_train.jsonl \
   --test_file  data/01_sentiment_groups_1_8_test.jsonl \
   --out_dir    ~/Group1/native_odia_task3_redo \

@@ -1,0 +1,122 @@
+NATIVE ODIA SENTIMENT -- EXTRA ANALYSIS (error bars, ablation, error analysis)
+======================================================================
+
+1. BOOTSTRAP 95% CONFIDENCE INTERVALS (10000 resamples of 255 test sentences)
+  Stage 1 (benchmark-trained)    acc 0.7765 [0.7255, 0.8275] | macro-F1 0.7571 [0.7016, 0.8095]
+  Stage 3 (native-trained)       acc 0.9216 [0.8863, 0.9529] | macro-F1 0.9193 [0.8831, 0.9514]
+  Stage 3 (native-trained) minus Stage 1 (benchmark-trained): acc +0.1451 [+0.0941, +0.2000] | macro-F1 +0.1622 [+0.1061, +0.2200] | gain in 100.0% of resamples
+
+3a. ACCURACY BY SLICE
+                                          slice               value   n  Stage 1 acc  Stage 3 acc
+                                     true label            negative 107       0.5888       0.8972
+                                     true label            positive 148       0.9122       0.9392
+                                 contains emoji               False 183       0.7705       0.9126
+                                 contains emoji                True  72       0.7917       0.9444
+contains Latin letters (code-mixed / romanised)               False 188       0.7766       0.9255
+contains Latin letters (code-mixed / romanised)                True  67       0.7761       0.9104
+                                         length short (<= 39 chars)  90       0.7444       0.9222
+                                         length              medium  80       0.7875       0.9125
+                                         length   long (> 65 chars)  85       0.8000       0.9294
+                                      annotator            G1-ANUSH  84       0.7738       0.8929
+                                      annotator            G1-ASMIT 171       0.7778       0.9357
+
+3b. STAGE 1 -> STAGE 3 TRANSITIONS
+  Stage 1 wrong, Stage 3 right (fixed) : 45 (36 negative, 9 positive)
+  Stage 1 right, Stage 3 wrong (broken): 8
+  Wrong in both                         : 12
+
+3c. ALL 20 STAGE 3 MISCLASSIFIED TEST SENTENCES (true label | P(positive) | text)
+  [negative] p+=0.56 | ସୁବ୍ରତ ବାବୁ ଜଣେ ମହାନ୍ ବ୍ୟକ୍ତି ତାଙ୍କୁ ଡାଉନ୍ କରିବାର ମୂଖ୍ୟ ଆସାମୀ ହେଉଛନ୍ତି pandian
+  [negative] p+=0.73 | ଭଲ ହେଇଛି. . . ନର୍କ କୁ ଯାଉ.
+  [negative] p+=0.68 | ହୁମାନସାଗର ସ୍ତ୍ରୀ ଏବେ ତ ବହୁତ ଖୁସିରେ ଅଛି
+  [negative] p+=0.70 | ଦମ୍ ଯଦି ଅଛି live telecast କର. . . .
+  [negative] p+=0.57 | Ki faltu katha ପଚାରୁଛି a anchor
+  [negative] p+=0.88 | ସେ ତାର ସଂଘର୍ଷର ଦିନ କୁ ଆଉ ଘଟିଥିବା ଦୁଃଖ ଦୁର୍ଦ୍ଦଶା କୁ ସମସ୍ତଙ୍କୁ ଜଣାଇପାରିବ ।
+  [negative] p+=0.82 | ବହୁତ ego ରେ କଥାବାର୍ତ୍ତା କରୁଛି.
+  [negative] p+=0.61 | ବହୁତ୍ ଭଲ କଥା ଶୁଣି ଖୁସି ଲାଗୁଚି ଯେମିତି କର୍ମ ସେମିତି ଫଳ ପାଇବେ ନିରୀହ ଲୋକଙ୍କୁ ତା ବୋଲି ପିଟି ପିଟି ମାରିଦେଲେ ଠିକ୍ ନୁହେଁ
+  [negative] p+=0.70 | ଫାଶୀ ଦେବା ଦରକାର ଯା ଦ୍ଵାରା ଅନ୍ୟ ପୋଲିସ ମାନେ ବି ଶିକ୍ଷା ପାଇବେ
+  [negative] p+=0.76 | ସେମାନେ ଦୁଇଜଣ ମିଶିଗଲେ ଜନସାଧାରଣଙ୍କ ପାଇଁ ଗୋଟେ ବଡ଼ ଶିକ୍ଷା ମିଲାନ୍ତା ।
+  [negative] p+=0.58 | 2. ଅଧା ଅଧା ଖବର ନଦେଇ ପୁରା ଦେବାକୁ ଚେଷ୍ଟା କରନ୍ତୁ ।
+  [positive] p+=0.18 | ଲାଗୁଛି ଭୂତ ମାନେ cc TV ଲଗେଇ ସୁଟିଂ କରୁଛନ୍ତି Instagram reels 😂😂😂😂😂
+  [positive] p+=0.09 | ଯଦି ସବୁ ସରପଞ୍ଚ ଏମିତି ହେଇ ଯିବେ ହେଲେ ସରକାର ଦରକାର ନାହିଁ ଆମକୁ
+  [positive] p+=0.40 | ଆଉଟିକେ ଶୁଣିବାକୁ ଭଲ ଲାଗେ ସମୟ ସରିଗଲା ରେ
+  [positive] p+=0.23 | Yes right Sir 👍 25 ବର୍ଷ ହେଲାଣି ମେଡିକାଲ୍ ଜାଇ ନାହିଁ ଆଜି ପର୍ଯ୍ୟନ୍ତ ।
+  [positive] p+=0.31 | 1.30ମିନିଟ୍ କେମିତି ସରିଗଲା ମୁଁ ଜାଣିପାରିଲି ନାହିଁ
+  [positive] p+=0.48 | ପାଲା ଗାୟକ ବେଶୀ ଚର୍ଚ୍ଚିତ ହେଲେ ଦେଢ ଗୋସେଇଁ ରେ ବି ନାନାଙ୍କ ସବୁ ନାଟକ ସବୁ ଡାଇଲଗ ବଢିଆ❤ବଢ଼ିଆ🌹ବଢ଼ିଆ🥀ପିୟୁସଭାଇ ବଢିଆ❤
+  [positive] p+=0.10 | କି, ଏମିତି କାମ କରିବା ଦର୍କର ଯାହାକି ୫ବର୍ଷ ପରେ ଆଉ ଘର ଘର ବୁଲି ଭୋଟ ମାଗିବାକୁ ଯେପରି ନ ପଡେ।
+  [positive] p+=0.02 | ଯିଏ ଜନଗଣନା ସମୟରେ ସାର ମାନଙ୍କୁ ହାତ ଉଠାନ୍ତି ତାକୁ ସିଧା ପଲିସ ଷ୍ଟେସନ ନେଇଚାଲ
+  [positive] p+=0.07 | ମୋନାଲିସା କାଇଁ ଛାଡ଼ି ଚାଲି ଗଲୁ ମତେ 😂😂😂
+
+3d. ALL 57 STAGE 1 MISCLASSIFIED (true label | fixed by Stage 3? | text)
+  [negative] FIXED | ଏଇଟା ନାରୀ ନୁହଁ ନାଗୁଣୀ ମଥାରେ ସିନ୍ଦୁର ନାହିଁ ବାଳ ନାରୀ
+  [negative] FIXED | ଅପରାଜିତା Musalman Tanku thare samananku Ana au pachara ame janimu
+  [negative] FIXED | ଏ କୁକୁର 🐕 ଏ ସମାଜ ପାଇଁ ଗୋଟେ କଳଙ୍କ।
+  [negative] FIXED | ତୁ ବାଳ କରିବୁ. . . . . ଖାଲି ଗପ.
+  [negative] FIXED | ତାକୁ ନଙ୍ଗଳା କରି ଦେଖ ଆଉ କୁଆଡେ tattoo କରିଛି ସେ
+  [negative] FIXED | ବିଆ ଦୁଧ ରେ ଟାଟୁ ଅଛିକି ନାହିଁ କହ😊
+  [negative] FIXED | A ବେଧେଇ ତା କିଏ କି ରେ 😂😂😂😂 ଟା ସଙ୍ଗେ ଆଉରି ଗୋଟେ ବେଧେଇ ଅଛି 😂😂😂😂😂
+  [negative] FIXED | ଭାଇ ତମେ ଆଉ ବିଚାର କରନି ଫାଶୀ ଦିଅ
+  [negative] FIXED | ଲଙ୍ଗଳା କରି ଚଳାଇ ଚଳାଇ ଥାନା ଯାଏଁ ନିଆ ଯାଉ ବେକରେ ଛଡା ଫୁଲ ହାର ପକେଇ 😂😂😂 ବାପା ପୁଅ ଙ୍କୁ
+  [negative] still wrong | ଦମ୍ ଯଦି ଅଛି live telecast କର. . . .
+  [negative] still wrong | ଭଲ ହେଇଛି. . . ନର୍କ କୁ ଯାଉ.
+  [negative] FIXED | ସବୁ ଅନ୍ଧବିଶ୍ଵାସ ଦାରୁ ବ୍ରହ୍ମ ନା. . . . . ମଦ ବ୍ରହ୍ମ.
+  [negative] FIXED | ସେଇ ବଦମାସ କୁ ଦିଦି କହୁଚ ଖରାପ ଲାଗୁ ନାହିଁ. . ସେଇଟା ଦିଦି ନୁହଁ ଗୋଟେ ଚୋର
+  [negative] FIXED | Ye Salle ଧନ୍ଦା ଚଳେଇଥାନ୍ତି. . . patient କୁ ଗୋଟେ ବୁଲା କୁକୁର ପରି ଭାବନ୍ତି.
+  [negative] FIXED | ସବୁ ଏହି ପ୍ରକାରର ଶିକ୍ଷକ ଙ୍କୁ ନଙ୍ଗଳା କରି ବିଛୁଆତି ମାରିଦେବ କଥା
+  [negative] FIXED | ପାଗଳ ମନ୍ତ୍ରି ତମେ ନିଜେ ୮୦ ବର୍ସ ରହିବ ତ କଣ ସବ ନବ ଭତା
+  [negative] FIXED | . ଏଇ drama ପାଇଁ ସରକାର ପାଣ୍ଠି ରୁ କିଛି ଟଙ୍କା west କରିଥିବେ 😄😄
+  [negative] FIXED | ଆରେ ପୋଲିସ ଙ୍କୁ କୁହ ଚୁଡ଼ି ପିନ୍ଧିବେ
+  [negative] FIXED | . . . . . କୋଉ ନୂଆ କଥା କହି ଜ୍ଞାନ ପେଲୁଛୁ
+  [negative] still wrong | 2. ଅଧା ଅଧା ଖବର ନଦେଇ ପୁରା ଦେବାକୁ ଚେଷ୍ଟା କରନ୍ତୁ ।
+  [negative] FIXED | ବାଘୁଣୀ ନା ବାଳ ତୁ 😡😡😡
+  [negative] FIXED | ଆରେ ଭାଇ ଏଇ ପୁରୁଣା ଭିଡ଼ିଓ କିଛି editing video କରିଛେ ମାଗିଆ
+  [negative] FIXED | ଘୋଡା ଗେହିଁ ପାତି ମାଙ୍କଡ ଗାଣ୍ଡି ପରି ମୁହଁ
+  [negative] FIXED | ଗୋଟିଏ କଥା ସବୁ news ବାଲାକୁ, ବର୍ଷା କେବେ କାହା ବିଷୟରେ ଆଲୋଚନା କରୁନି, କିନ୍ତୁ ଆପଣମାନେ ସବୁବେଳେ ଆପଣଙ୍କ trp ପାଇଁ ତାଙ୍କ ନାଁ କୁ ବ୍ୟବହାର କରି ଚାଲିଛନ୍ତି. . ଅନୁଭବ ଦ୍ୱିତୀୟ ବିବାହ କରି ସାରିଲେଣି,, ଆପଣ ମାନେ ଜାଗୃତି କଥା ପଚାରନ୍ତୁ.
+  [negative] FIXED | 2029 ରେ ବିଜେପି ସାରା ଦେଶରୁ ଲୋପ୍ ପାଇବ
+  [negative] FIXED | ଆମ ଦେଶ ସେହି ଦିନ ପର୍ଯ୍ୟନ୍ତ ପରାଧିନ ରହିବ ଯେଉଁ ପର୍ଯ୍ୟନ୍ତ ଇଂରାଜୀ ଭାଷାକୁ ହଟାଇ ସଂସ୍କୃତ ଭାଷାକୁ ରଖା ନ ଯାଇଛି ।
+  [negative] still wrong | ସୁବ୍ରତ ବାବୁ ଜଣେ ମହାନ୍ ବ୍ୟକ୍ତି ତାଙ୍କୁ ଡାଉନ୍ କରିବାର ମୂଖ୍ୟ ଆସାମୀ ହେଉଛନ୍ତି pandian
+  [negative] FIXED | ହେଲେ ୟେ କୋଉ serial କରୁଛି ଯେମିତି ଗପୁଚି ଆମେ ତା serial dekhinu ହେଲେ ସେ ସୁପରଷ୍ଟାର ହେଇ ସାରିଲାଣି 😂😂😂😂
+  [negative] FIXED | 15:51 We are maker ନା ବାଣ୍ଡ 😂😂
+  [negative] FIXED | Naya କିଏ ଦବ ପ୍ରଥମେ ତମ ଭଉଣୀ କୁ ଭୁଜାଇଲ ନି
+  [negative] FIXED | ବ୍ୟସ୍ତ ହୁଅନ୍ତୁ ନାହିଁ ଗୋଛିକଟା ସରକାର ପୂର୍ଣ୍ଣ ଦମ ରେ ଆଗେଇ ଚାଲିଛି, ସବୁ ସଫା କରି ଆପଣ ମାନଙ୍କ କଥା ବିଚାର କରିବେ
+  [negative] FIXED | ଟୋଟାଲ କେନ୍ଦୁଝର ଖଣି ଲୁଟିବାରେ ମୋଦି ର ଗୋଟେ ବହୁତ ବଡ଼ ସଫଯନ୍ତ୍ରୋ
+  [negative] FIXED | ତା ବିଆରେ ଟାଟୋ ଥିବ ଦେଖଉନ
+  [negative] still wrong | ସେମାନେ ଦୁଇଜଣ ମିଶିଗଲେ ଜନସାଧାରଣଙ୍କ ପାଇଁ ଗୋଟେ ବଡ଼ ଶିକ୍ଷା ମିଲାନ୍ତା ।
+  [negative] still wrong | ବହୁତ୍ ଭଲ କଥା ଶୁଣି ଖୁସି ଲାଗୁଚି ଯେମିତି କର୍ମ ସେମିତି ଫଳ ପାଇବେ ନିରୀହ ଲୋକଙ୍କୁ ତା ବୋଲି ପିଟି ପିଟି ମାରିଦେଲେ ଠିକ୍ ନୁହେଁ
+  [negative] FIXED | ଓଡ଼ିଆ ଝିଅ ଓଡ଼ିଆ କହିବାକୁ ଚେଷ୍ଟା କର ଯଦି ଓଡ଼ିଆ ଲୋକଙ୍କୁ ଇଂଲିଶ ରେ କହି କି ଲାଭ ଦେଖେଇ ହେଉଛି କି ମୁଁ ଓଡ଼ିଆ ସଂସ୍କୃତି ବାହାରେ ଦେଖାଇବି ଛି ଛି ଛି ଛି
+  [negative] FIXED | ଦିଦି ଜେଲ୍ ଯିବା ବାଟ ଖୋଲି ଗଲା 😂
+  [negative] FIXED | ଏମିତି ମାଇଚିଆ ଭଳି ଆଙ୍ଗୁଠି କୁ ଥୋଡି ରେ ବାର ବାର କାଇ ରଖୁଛି ଏ ମିଡିଆ ୱାଲା 😂😂😂
+  [negative] FIXED | ସବୁ ଟଙ୍କା ଏ ମାଇକିନା ରଖିଛି
+  [negative] FIXED | ତୁ ଯଦି ପାରୁନ କି ବାଣ୍ଡକୁ ଚାକିରୀ କରୁଛୁ କହ
+  [negative] still wrong | ହୁମାନସାଗର ସ୍ତ୍ରୀ ଏବେ ତ ବହୁତ ଖୁସିରେ ଅଛି
+  [negative] still wrong | Ki faltu katha ପଚାରୁଛି a anchor
+  [negative] FIXED | ମୋ ଘର କାଟୁ ପ୍ରମିଳା ବୁଢ଼ୀ କୁ ଯୋଉଠି ଦେଖିବି ବୋହେ ସେକିବି
+  [negative] FIXED | ଝାବଡ ଭଲୀ criticise କରିବା ବନ୍ଦ କର
+  [positive] FIXED | ମୁଁ ସରକାରଙ୍କୁ ଅନୁରୋଧ କରିବି ଏପରି ମା ବାପାଙ୍କୁ ନୋବେଲ ପୁରସ୍କାର ଦେବା ଉଚିତ୍
+  [positive] FIXED | ନିଶ୍ଚିତ ବିଦ୍ୟୁତସାର ଏଜନ୍ମ ପରେ ବୈକୁଣ୍ଠରେ ସ୍ଥାନ ପାଇବେ, କାହିଁକିନା ଜଣେ ରୋଗୀ ଦୁଃଖରେ ଡାକ୍ତରଙ୍କ ପାଖକୁ ଯାଏ, ଯିଏ ବିନା ସ୍ୱାର୍ଥରେ ତାର ଦୁଃଖ ନିବାରଣକରେ ସେ ହିଁ ଦୁଃଖିଶ୍ୟାମ 🙏
+  [positive] FIXED | ସେ ବିନା ଟାହିଆ ରେ ଭି ବହୁତ୍ ସୁନ୍ଦର ଦେଖା ଯାଆନ୍ତି ।
+  [positive] FIXED | ଆମ ଓଡ଼ିଶାକୁ ଏମିତି ମନ୍ତ୍ରୀ ଦରକାର୍।
+  [positive] FIXED | ଲବ ଭାଇ ଗରିବ ହୋଇପାରନ୍ତି ସତ ସେ ଜଣେ ମହାନ ବେକ୍ତି ❤❤❤❤❤❤
+  [positive] FIXED | ସାର୍ 🙏 ମଦ‌ ବନ୍ଦ୍ କରି ଦିଅନ୍ତୁ 🙏 ନାରୀ ମାନେ ବିଭିନ୍ନ ପ୍ରକାରର କଷ୍ଟ ପାଉଛନ୍ତି 🙏🙏😭😭
+  [positive] still wrong | କି, ଏମିତି କାମ କରିବା ଦର୍କର ଯାହାକି ୫ବର୍ଷ ପରେ ଆଉ ଘର ଘର ବୁଲି ଭୋଟ ମାଗିବାକୁ ଯେପରି ନ ପଡେ।
+  [positive] still wrong | ମୋନାଲିସା କାଇଁ ଛାଡ଼ି ଚାଲି ଗଲୁ ମତେ 😂😂😂
+  [positive] FIXED | ଆଜି ବି ଯେତେଥର ସେହି ଭଜନ ଶୁଣେ, ମନ ଭିତରୁ କାନ୍ଦି ଉଠେ।
+  [positive] still wrong | 1.30ମିନିଟ୍ କେମିତି ସରିଗଲା ମୁଁ ଜାଣିପାରିଲି ନାହିଁ
+  [positive] FIXED | ସତରେ ସଂଗ୍ରାମ ବାବୁ ଏ ବାପା ମାଆ ଙ୍କ କଥା ଶୁଣି ମୋ ଆଖିରେ ଲୁହ ଆସିଗଲା ଯେତେ ଚେଷ୍ଟା କଲି ମଧ୍ୟ ରୋକି ହେଲାନି ।
+  [positive] FIXED | ଏ ବାପା ମାଆ ଙ୍କର ଦୀର୍ଘାୟୁ ହେଉ. .
+  [positive] still wrong | Yes right Sir 👍 25 ବର୍ଷ ହେଲାଣି ମେଡିକାଲ୍ ଜାଇ ନାହିଁ ଆଜି ପର୍ଯ୍ୟନ୍ତ ।
+
+2. ABLATION: TRAINING-SET SIZE (fresh pretrained model each run; same val split; test scored after all training)
+ fraction  n_train     seed best_epoch val_macro_f1  test_accuracy  test_macro_f1
+     0.25      198       42        5.0       0.7329         0.8314         0.8193
+     0.25      198       43        5.0       0.7826         0.8863         0.8813
+     0.50      396       42        3.0       0.7975         0.8549         0.8536
+     0.50      396       43        3.0       0.7404         0.8667         0.8620
+     0.75      594       42        3.0       0.8539         0.8863         0.8842
+     0.75      594       43        5.0       0.8536         0.9137         0.9112
+     1.00      792       42        2.0       0.8425         0.9020         0.9002
+     1.00      792       43        4.0       0.8647         0.9294         0.9271
+     0.25      198 ensemble                                 0.8627         0.8547
+     0.50      396 ensemble                                 0.8745         0.8726
+     0.75      594 ensemble                                 0.9020         0.8995
+     1.00      792 ensemble                                 0.9216         0.9193

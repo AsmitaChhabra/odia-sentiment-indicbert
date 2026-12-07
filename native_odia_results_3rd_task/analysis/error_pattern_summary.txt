@@ -1,0 +1,48 @@
+ERROR PATTERNS: comments wrong at Stage 2 and right at Stage 3
+Total comments analysed: 45 (36 negative, 9 positive)
+Each comment has ONE main pattern, so the counts add up to the total.
+
+label                                negative  positive  total
+pattern                                                       
+Local slang and insults                    11         0     11
+Praise using sad or negative words          0         9      9
+Sarcasm and mockery                         9         0      9
+Calls for punishment or humiliation         6         0      6
+Code-mixed or romanised                     6         0      6
+Criticism with no negative words            4         0      4
+
+=== Local slang and insults: 11 comments
+Why Stage 2 failed: abusive or vulgar local words never seen in translated tweets
+  [negative] ଏଇଟା ନାରୀ ନୁହଁ ନାଗୁଣୀ ମଥାରେ ସିନ୍ଦୁର ନାହିଁ ବାଳ ନାରୀ
+  [negative] Naya କିଏ ଦବ ପ୍ରଥମେ ତମ ଭଉଣୀ କୁ ଭୁଜାଇଲ ନି
+  [negative] ତୁ ଯଦି ପାରୁନ କି ବାଣ୍ଡକୁ ଚାକିରୀ କରୁଛୁ କହ
+
+=== Praise using sad or negative words: 9 comments
+Why Stage 2 failed: positive comment containing words like tears, sorrow, poor, need, without
+  [positive] ଲବ ଭାଇ ଗରିବ ହୋଇପାରନ୍ତି ସତ ସେ ଜଣେ ମହାନ ବେକ୍ତି ❤❤❤❤❤❤
+  [positive] ନିଶ୍ଚିତ ବିଦ୍ୟୁତସାର ଏଜନ୍ମ ପରେ ବୈକୁଣ୍ଠରେ ସ୍ଥାନ ପାଇବେ, କାହିଁକିନା ଜଣେ ରୋଗୀ ଦୁଃଖରେ ଡାକ୍ତରଙ୍କ ପାଖକୁ ଯାଏ, ଯିଏ ବିନା ସ୍ୱାର୍ଥରେ ତାର ଦୁଃଖ ନିବାରଣକରେ ସେ ହିଁ ଦୁଃଖିଶ୍ୟାମ 🙏
+  [positive] ସେ ବିନା ଟାହିଆ ରେ ଭି ବହୁତ୍ ସୁନ୍ଦର ଦେଖା ଯାଆନ୍ତି ।
+
+=== Sarcasm and mockery: 9 comments
+Why Stage 2 failed: literal words are mild or even positive; meaning is ridicule (often 😂) or an idiom
+  [negative] ହେଲେ ୟେ କୋଉ serial କରୁଛି ଯେମିତି ଗପୁଚି ଆମେ ତା serial dekhinu ହେଲେ ସେ ସୁପରଷ୍ଟାର ହେଇ ସାରିଲାଣି 😂😂😂😂
+  [negative] ବ୍ୟସ୍ତ ହୁଅନ୍ତୁ ନାହିଁ ଗୋଛିକଟା ସରକାର ପୂର୍ଣ୍ଣ ଦମ ରେ ଆଗେଇ ଚାଲିଛି, ସବୁ ସଫା କରି ଆପଣ ମାନଙ୍କ କଥା ବିଚାର କରିବେ
+  [negative] ଦିଦି ଜେଲ୍ ଯିବା ବାଟ ଖୋଲି ଗଲା 😂
+
+=== Calls for punishment or humiliation: 6 comments
+Why Stage 2 failed: demands (hang, strip, beat) with no explicit sentiment word
+  [negative] ତା ବିଆରେ ଟାଟୋ ଥିବ ଦେଖଉନ
+  [negative] ତାକୁ ନଙ୍ଗଳା କରି ଦେଖ ଆଉ କୁଆଡେ tattoo କରିଛି ସେ
+  [negative] ବିଆ ଦୁଧ ରେ ଟାଟୁ ଅଛିକି ନାହିଁ  କହ😊
+
+=== Code-mixed or romanised: 6 comments
+Why Stage 2 failed: English words or Odia in Roman letters carry the sentiment
+  [negative] 15:51 We are maker ନା ବାଣ୍ଡ 😂😂
+  [negative] ଝାବଡ ଭଲୀ criticise କରିବା ବନ୍ଦ କର
+  [negative] ଗୋଟିଏ କଥା ସବୁ news ବାଲାକୁ, ବର୍ଷା କେବେ କାହା ବିଷୟରେ ଆଲୋଚନା କରୁନି, କିନ୍ତୁ ଆପଣମାନେ ସବୁବେଳେ ଆପଣଙ୍କ trp ପାଇଁ ତାଙ୍କ ନାଁ କୁ ବ୍ୟବହାର କରି ଚାଲିଛନ୍ତି. . ଅନୁଭବ ଦ୍ୱିତୀୟ ବିବାହ କରି ସାରିଲେଣି,, ଆପଣ ମାନେ ଜାଗୃତି କଥା ପଚାରନ୍ତୁ.
+
+=== Criticism with no negative words: 4 comments
+Why Stage 2 failed: opinion or political claim stated plainly
+  [negative] ଆମ ଦେଶ ସେହି ଦିନ ପର୍ଯ୍ୟନ୍ତ ପରାଧିନ ରହିବ ଯେଉଁ ପର୍ଯ୍ୟନ୍ତ ଇଂରାଜୀ ଭାଷାକୁ ହଟାଇ ସଂସ୍କୃତ ଭାଷାକୁ  ରଖା ନ ଯାଇଛି  ।
+  [negative] ଟୋଟାଲ କେନ୍ଦୁଝର ଖଣି ଲୁଟିବାରେ ମୋଦି ର ଗୋଟେ ବହୁତ ବଡ଼ ସଫଯନ୍ତ୍ରୋ
+  [negative] ଓଡ଼ିଆ ଝିଅ ଓଡ଼ିଆ କହିବାକୁ ଚେଷ୍ଟା କର ଯଦି ଓଡ଼ିଆ ଲୋକଙ୍କୁ ଇଂଲିଶ ରେ କହି କି ଲାଭ ଦେଖେଇ ହେଉଛି କି ମୁଁ ଓଡ଼ିଆ ସଂସ୍କୃତି ବାହାରେ ଦେଖାଇବି ଛି ଛି ଛି ଛି
